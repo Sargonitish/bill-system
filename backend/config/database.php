@@ -21,5 +21,7 @@ return [
         'username' => Env::get('DB_USER', 'root'),
         'password' => Env::get('DB_PASS', ''),
         'charset' => Env::get('DB_CHARSET', 'utf8mb4'),
+        'ssl' => Env::bool('DB_SSL', false),
+        'ssl_ca' => Env::get('DB_SSL_CA', '/etc/ssl/certs/ca-certificates.crt'),
     ],
 ];

@@ -1,0 +1,15 @@
+.git
+.gitignore
+node_modules
+frontend/node_modules
+frontend/dist
+backend/.env
+backend/storage/*.sqlite
+backend/storage/*.sqlite-wal
+backend/storage/*.sqlite-shm
+backend/storage/backups/*
+backend/storage/sessions/*
+backend/storage/logs/*
+!backend/storage/backups/.gitkeep
+!backend/storage/sessions/.gitkeep
+!backend/storage/logs/.gitkeep

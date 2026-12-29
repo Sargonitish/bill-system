@@ -27,12 +27,20 @@ final class Database
                 $mysql['database'],
                 $mysql['charset'] ?? 'utf8mb4'
             );
-            $pdo = new PDO($dsn, (string) $mysql['username'], (string) $mysql['password'], [
+            $options = [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES => false,
                 PDO::MYSQL_ATTR_INIT_COMMAND => "SET time_zone = '+05:30'",
-            ]);
+            ];
+            if (!empty($mysql['ssl'])) {
+                $ca = (string) ($mysql['ssl_ca'] ?? '/etc/ssl/certs/ca-certificates.crt');
+                if ($ca !== '' && is_file($ca)) {
+                    $options[PDO::MYSQL_ATTR_SSL_CA] = $ca;
+                }
+                $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+            }
+            $pdo = new PDO($dsn, (string) $mysql['username'], (string) $mysql['password'], $options);
             self::$pdo = $pdo;
             return;
         }
