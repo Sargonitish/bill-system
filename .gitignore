@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# Environment & Local Data
+backend/.env
+backend/storage/*.sqlite
+backend/storage/*.sqlite-wal
+backend/storage/*.sqlite-shm
+backend/storage/backups/*
+backend/storage/sessions/*
+backend/storage/logs/*
+!backend/storage/backups/.gitkeep
+!backend/storage/sessions/.gitkeep
+!backend/storage/logs/.gitkeep
+
+# Uploaded user files (keep seeded photography)
+backend/public/uploads/*
+!backend/public/uploads/.htaccess
+!backend/public/uploads/seed/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.log
