@@ -285,6 +285,47 @@ try {
         echo "  [DEBUG backup] status={$bk['status']} body={$bk['body']}\n";
     }
     assertTrue($bk['status'] === 201 && !empty($bk['json']['data']['filename']), 'Database backup creates snapshot cleanly');
+
+    // 11. Custom Cake Pre-Orders & Kitchen Schedule (v2)
+    $pubCake = $pub->request('POST', '/api/v1/public/cake-orders', [
+        'customer_name' => 'Public Cake Tester',
+        'customer_phone' => '+91 98111 22334',
+        'flavor' => 'Belgian Truffle',
+        'weight_kg' => 1.5,
+        'eggless' => true,
+        'message_on_cake' => 'Happy Birthday!',
+        'pickup_date' => date('Y-m-d', strtotime('+2 days')),
+        'pickup_time' => '17:00',
+    ]);
+    if ($pubCake['status'] !== 201) {
+        echo "  [DEBUG pubCake] status={$pubCake['status']} body={$pubCake['body']}\n";
+    }
+    assertTrue($pubCake['status'] === 201 && str_starts_with((string) ($pubCake['json']['data']['order_number'] ?? ''), 'CK-'), 'Public custom cake request creates pending order');
+
+    $counterCake = $cashier->request('POST', '/api/v1/cake-orders', [
+        'customer_name' => 'Counter Cake Buyer',
+        'customer_phone' => '+91 98222 33445',
+        'flavor' => 'Red Velvet',
+        'weight_kg' => 2.0,
+        'eggless' => false,
+        'pickup_date' => date('Y-m-d'),
+        'pickup_time' => '18:30',
+        'total_amount' => 2600,
+        'advance_paid' => 1000,
+        'advance_payment_method' => 'upi',
+    ]);
+    $cakeId = (int) ($counterCake['json']['data']['id'] ?? 0);
+    assertTrue($counterCake['status'] === 201 && (float) ($counterCake['json']['data']['balance_due'] ?? -1) === 1600.0, 'Cashier creates counter cake order with exact server-calculated balance due (1600.00)');
+
+    $sched = $cashier->request('GET', '/api/v1/cake-orders/schedule');
+    assertTrue($sched['status'] === 200 && isset($sched['json']['data']['today']), 'Kitchen schedule endpoint returns grouped daily bake queue');
+
+    $delivered = $cashier->request('PATCH', "/api/v1/cake-orders/{$cakeId}/status", [
+        'status' => 'delivered',
+        'collect_balance' => true,
+        'final_payment_method' => 'cash',
+    ]);
+    assertTrue($delivered['status'] === 200 && (float) ($delivered['json']['data']['balance_due'] ?? -1) === 0.0, 'Delivering cake order with balance collection settles balance_due to 0.00');
 } finally {
     foreach ($pipes as $p) {
         if (is_resource($p)) {

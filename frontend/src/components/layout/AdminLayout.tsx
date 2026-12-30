@@ -3,6 +3,7 @@ import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react
 import {
   BarChart3,
   Boxes,
+  Cake,
   ChefHat,
   ExternalLink,
   FolderTree,
@@ -31,6 +32,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { to: '/admin/dashboard', label: 'Overview', icon: LayoutDashboard, adminOnly: true },
   { to: '/admin/pos', label: 'POS Billing', icon: ShoppingCart },
+  { to: '/admin/cake-orders', label: 'Cake Orders', icon: Cake },
   { to: '/admin/invoices', label: 'Invoices', icon: Receipt },
   { to: '/admin/products', label: 'Products', icon: Package, adminOnly: true },
   { to: '/admin/categories', label: 'Categories', icon: FolderTree, adminOnly: true },

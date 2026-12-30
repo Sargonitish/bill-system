@@ -343,3 +343,35 @@ CREATE TABLE IF NOT EXISTS contact_messages (
     created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 CREATE INDEX IF NOT EXISTS idx_contact_messages_read ON contact_messages(is_read, created_at);
+
+CREATE TABLE IF NOT EXISTS cake_orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_number TEXT NOT NULL UNIQUE,
+    customer_name TEXT NOT NULL,
+    customer_phone TEXT NOT NULL,
+    customer_email TEXT NULL,
+    flavor TEXT NOT NULL,
+    weight_kg REAL NOT NULL DEFAULT 1.00,
+    eggless INTEGER NOT NULL DEFAULT 0,
+    tiers INTEGER NOT NULL DEFAULT 1,
+    message_on_cake TEXT NULL,
+    design_notes TEXT NULL,
+    reference_image_path TEXT NULL,
+    pickup_date TEXT NOT NULL,
+    pickup_time TEXT NOT NULL DEFAULT '16:00',
+    delivery_type TEXT NOT NULL DEFAULT 'pickup' CHECK (delivery_type IN ('pickup','delivery')),
+    delivery_address TEXT NULL,
+    total_amount REAL NOT NULL DEFAULT 0.00,
+    advance_paid REAL NOT NULL DEFAULT 0.00,
+    balance_due REAL NOT NULL DEFAULT 0.00,
+    advance_payment_method TEXT NULL CHECK (advance_payment_method IS NULL OR advance_payment_method IN ('cash','upi','card','other')),
+    final_payment_method TEXT NULL CHECK (final_payment_method IS NULL OR final_payment_method IN ('cash','upi','card','other')),
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','confirmed','baking','decorating','ready','delivered','cancelled')),
+    source TEXT NOT NULL DEFAULT 'counter' CHECK (source IN ('counter','website')),
+    created_by INTEGER NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    FOREIGN KEY (created_by) REFERENCES users(id) ON UPDATE CASCADE ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS idx_cake_orders_pickup ON cake_orders(pickup_date, status);
+CREATE INDEX IF NOT EXISTS idx_cake_orders_status ON cake_orders(status, created_at);

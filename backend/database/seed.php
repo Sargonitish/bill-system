@@ -12,7 +12,33 @@ FileUploader::ensureUploadProtection((string) $appConfig['upload_dir']);
 
 $existingAdmin = Database::fetchOne('SELECT id FROM users WHERE email = ?', ['admin@hearthandcrumb.in']);
 if ($existingAdmin !== null) {
-    echo "Database already seeded (admin@hearthandcrumb.in exists). Skipping seed.\n";
+    // Ensure v2 sample cake orders exist if upgrading an already-seeded database
+    $cakeCount = (int) Database::fetchColumn('SELECT COUNT(*) FROM cake_orders');
+    if ($cakeCount === 0) {
+        $adminId = (int) $existingAdmin['id'];
+        $yr = date('Y');
+        $today = date('Y-m-d');
+        $tomorrow = date('Y-m-d', strtotime('+1 day'));
+        $nextWeek = date('Y-m-d', strtotime('+3 days'));
+        $sampleCakes = [
+            ["CK-{$yr}-0001", 'Ananya Rao', '+91 98451 22310', 'ananya@example.com', 'Belgian Dark Chocolate Truffle', 1.5, 0, 1, 'Happy 30th Birthday Aarav!', 'Semi-naked ganache finish with fresh berries on top.', $today, '17:30', 'pickup', null, 1950.00, 1000.00, 950.00, 'upi', 'decorating', 'counter'],
+            ["CK-{$yr}-0002", 'Karthik Shetty', '+91 98802 55412', 'karthik@example.com', 'Red Velvet Cream Cheese', 1.0, 1, 1, 'Happy Anniversary Mom & Dad', 'Classic cream cheese rosettes with red velvet crumb border.', $today, '19:00', 'pickup', null, 1400.00, 1400.00, 0.00, 'card', 'ready', 'counter'],
+            ["CK-{$yr}-0003", 'Divya Menon', '+91 97410 88219', 'divya@example.com', 'Vanilla Bean & Fresh Strawberry', 2.0, 1, 2, 'Happy Birthday Mira', 'Two-tier pastel cream buttercream with gold leaf accents.', $tomorrow, '15:00', 'delivery', '18 HAL 2nd Stage, Indiranagar, Bengaluru', 2900.00, 1500.00, 1400.00, 'upi', 'confirmed', 'counter'],
+            ["CK-{$yr}-0004", 'Rohan Kulkarni', '+91 99001 33490', 'rohan.k@example.com', 'Salted Caramel Hazelnut Crunch', 1.0, 0, 1, 'Congrats on the New Home!', 'Requested via website form; awaiting counter confirmation.', $nextWeek, '18:00', 'pickup', null, 1550.00, 0.00, 1550.00, null, 'pending', 'website'],
+        ];
+        foreach ($sampleCakes as $c) {
+            Database::execute(
+                'INSERT INTO cake_orders (
+                    order_number, customer_name, customer_phone, customer_email, flavor, weight_kg, eggless, tiers,
+                    message_on_cake, design_notes, pickup_date, pickup_time, delivery_type, delivery_address,
+                    total_amount, advance_paid, balance_due, advance_payment_method, status, source, created_by
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                array_merge($c, [$adminId])
+            );
+        }
+        echo "Seeded 4 sample custom cake orders.\n";
+    }
+    echo "Database already seeded (admin@hearthandcrumb.in exists). Skipping base seed.\n";
     exit(0);
 }
 

@@ -6,6 +6,7 @@ import { useSiteConfig } from '../../context/SiteConfigContext';
 const PUBLIC_NAV = [
   { to: '/', label: 'Home' },
   { to: '/products', label: 'Products' },
+  { to: '/custom-cakes', label: 'Custom Cakes' },
   { to: '/categories', label: 'Categories' },
   { to: '/offers', label: 'Offers' },
   { to: '/gallery', label: 'Gallery' },

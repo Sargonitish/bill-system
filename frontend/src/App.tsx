@@ -6,6 +6,7 @@ import { ToastProvider } from './context/ToastContext';
 import { PublicLayout } from './components/layout/PublicLayout';
 import { AdminLayout, ProtectedRoute } from './components/layout/AdminLayout';
 import { HomePage } from './pages/public/HomePage';
+import { CustomCakesPage } from './pages/public/CustomCakesPage';
 import {
   AboutPage,
   ContactPage,
@@ -18,6 +19,7 @@ import {
 import { LoginPage } from './pages/admin/LoginPage';
 import { DashboardPage } from './pages/admin/DashboardPage';
 import { PosPage } from './pages/admin/PosPage';
+import { CakeOrdersPage } from './pages/admin/CakeOrdersPage';
 import { InvoicesPage } from './pages/admin/InvoicesPage';
 import { ProductsPage } from './pages/admin/ProductsPage';
 import { CategoriesPage } from './pages/admin/CategoriesPage';
@@ -40,6 +42,7 @@ export default function App() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/products" element={<PublicProductsPage />} />
+                <Route path="/custom-cakes" element={<CustomCakesPage />} />
                 <Route path="/categories" element={<PublicCategoriesPage />} />
                 <Route path="/offers" element={<PublicOffersPage />} />
                 <Route path="/gallery" element={<PublicGalleryPage />} />
@@ -56,6 +59,7 @@ export default function App() {
                 <Route path="/admin" element={<AdminLayout />}>
                   <Route index element={<Navigate to="/admin/pos" replace />} />
                   <Route path="pos" element={<PosPage />} />
+                  <Route path="cake-orders" element={<CakeOrdersPage />} />
                   <Route path="invoices" element={<InvoicesPage />} />
 
                   {/* Super Admin Only */}

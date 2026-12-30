@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use App\Controllers\AuthController;
+use App\Controllers\CakeOrderController;
 use App\Controllers\CategoryController;
 use App\Controllers\CmsController;
 use App\Controllers\ContactController;
@@ -65,6 +66,15 @@ $router->get('/api/v1/public/categories', [PublicSiteController::class, 'categor
 $router->get('/api/v1/public/offers', [PublicSiteController::class, 'offers']);
 $router->get('/api/v1/public/gallery', [PublicSiteController::class, 'gallery']);
 $router->post('/api/v1/public/contact', [ContactController::class, 'submit']);
+$router->post('/api/v1/public/cake-orders', [CakeOrderController::class, 'publicRequest']);
+
+// Custom Cake Pre-Orders & Kitchen Schedule (Super Admin & Cashier)
+$router->get('/api/v1/cake-orders', [CakeOrderController::class, 'index'], $staffRead);
+$router->get('/api/v1/cake-orders/schedule', [CakeOrderController::class, 'schedule'], $staffRead);
+$router->post('/api/v1/cake-orders', [CakeOrderController::class, 'store'], $staffMutate);
+$router->post('/api/v1/cake-orders/upload', [CakeOrderController::class, 'uploadReference'], $staffMutate);
+$router->put('/api/v1/cake-orders/{id}', [CakeOrderController::class, 'update'], $staffMutate);
+$router->patch('/api/v1/cake-orders/{id}/status', [CakeOrderController::class, 'updateStatus'], $staffMutate);
 
 // Dashboard (Super Admin)
 $router->get('/api/v1/dashboard/overview', [DashboardController::class, 'overview'], $adminOnly);

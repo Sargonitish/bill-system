@@ -346,4 +346,36 @@ CREATE TABLE IF NOT EXISTS contact_messages (
     INDEX idx_contact_messages_read (is_read, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS cake_orders (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    order_number VARCHAR(40) NOT NULL UNIQUE,
+    customer_name VARCHAR(120) NOT NULL,
+    customer_phone VARCHAR(40) NOT NULL,
+    customer_email VARCHAR(160) NULL,
+    flavor VARCHAR(120) NOT NULL,
+    weight_kg DECIMAL(5,2) NOT NULL DEFAULT 1.00,
+    eggless TINYINT(1) NOT NULL DEFAULT 0,
+    tiers TINYINT UNSIGNED NOT NULL DEFAULT 1,
+    message_on_cake VARCHAR(200) NULL,
+    design_notes TEXT NULL,
+    reference_image_path VARCHAR(255) NULL,
+    pickup_date DATE NOT NULL,
+    pickup_time VARCHAR(20) NOT NULL DEFAULT '16:00',
+    delivery_type ENUM('pickup','delivery') NOT NULL DEFAULT 'pickup',
+    delivery_address TEXT NULL,
+    total_amount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    advance_paid DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    balance_due DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    advance_payment_method ENUM('cash','upi','card','other') NULL,
+    final_payment_method ENUM('cash','upi','card','other') NULL,
+    status ENUM('pending','confirmed','baking','decorating','ready','delivered','cancelled') NOT NULL DEFAULT 'pending',
+    source ENUM('counter','website') NOT NULL DEFAULT 'counter',
+    created_by INT UNSIGNED NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_cake_orders_pickup (pickup_date, status),
+    INDEX idx_cake_orders_status (status, created_at),
+    CONSTRAINT fk_cake_orders_user FOREIGN KEY (created_by) REFERENCES users(id) ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;
